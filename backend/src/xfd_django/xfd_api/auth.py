@@ -588,8 +588,11 @@ def get_org_memberships(current_user) -> list[str]:
     """Return the organization IDs that a user is a member of."""
     # Check if the user has a 'roles' attribute and it's not None
 
-    roles = Role.objects.filter(user=current_user)
-    return [role.organization.id for role in roles if role.organization]
+    return list(
+        Role.objects.filter(user=current_user, organization__isnull=False).values_list(
+            "organization_id", flat=True
+        )
+    )
 
 
 def get_organization_region(organization_id: str) -> str:
