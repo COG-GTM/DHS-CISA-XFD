@@ -197,8 +197,10 @@ def get_org_memberships(current_user) -> list[str]:
     """Return the organization IDs that a user is a member of."""
     # Check if the user has a 'roles' attribute and it's not None
 
-    roles = Role.objects.filter(user_id=current_user.id)
-    return [str(role.organization.id) for role in roles if role.organization]
+    org_ids = Role.objects.filter(
+        user_id=current_user.id, organization__isnull=False
+    ).values_list("organization_id", flat=True)
+    return [str(org_id) for org_id in org_ids]
 
 
 def is_valid_org(org_id: str, user) -> bool:
